@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黎曼积分和互动探索器</title>
+  <style>
+    /* Preflight & Base Reset (100% Offline, Zero External Dependencies) */
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #e2e8f0;
+    }
+    html {
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      tab-size: 4;
+    }
+    body {
+      margin: 0;
+      line-height: inherit;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, input {
+      font-family: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+    }
+    button {
+      background-color: transparent;
+      background-image: none;
+      cursor: pointer;
+    }
+    button:disabled { cursor: not-allowed; }
+    svg, canvas { display: block; vertical-align: middle; }
+    table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    ::selection { background-color: #e0e7ff; color: #312e81; }
+
+    .font-sans { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif; }
+    .font-mono-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #4338ca;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+    input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+    .canvas-container { touch-action: none; }
+
+    /* Layout & Positioning */
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .sticky { position: sticky; }
+    .top-0 { top: 0; }
+    .bottom-3 { bottom: 0.75rem; }
+    .left-3 { left: 0.75rem; }
+    .z-10 { z-index: 10; }
+    .z-20 { z-index: 20; }
+    .pointer-events-none { pointer-events: none; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-crosshair { cursor: crosshair; }
+
+    /* Flex & Grid */
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-stretch { align-items: stretch; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .self-start { align-self: flex-start; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-x-5 { column-gap: 1.25rem; }
+    .gap-y-1\.5 { row-gap: 0.375rem; }
+    .gap-y-2 { row-gap: 0.5rem; }
+
+    /* Space Between */
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+    /* Sizing */
+    .w-1\.5 { width: 0.375rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-4 { width: 1rem; }
+    .w-5 { width: 1.25rem; }
+    .w-8 { width: 2rem; }
+    .w-20 { width: 5rem; }
+    .w-full { width: 100%; }
+    .min-w-0 { min-width: 0; }
+    .max-w-7xl { max-width: 80rem; }
+    .max-w-\[230px\] { max-width: 230px; }
+    .h-0\.5 { height: 0.125rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-3 { height: 0.75rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-4 { height: 1rem; }
+    .h-5 { height: 1.25rem; }
+    .h-8 { height: 2rem; }
+    .h-14 { height: 3.5rem; }
+    .h-52 { height: 13rem; }
+    .h-\[360px\] { height: 360px; }
+    .h-full { height: 100%; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[200px\] { min-height: 200px; }
+    .max-h-72 { max-height: 18rem; }
+
+    /* Spacing */
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-2\.5 { margin-top: 0.625rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pr-3 { padding-right: 0.75rem; }
+    .pl-3 { padding-left: 0.75rem; }
+    .pl-16 { padding-left: 4rem; }
+
+    /* Overflow & Text */
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-\[11px\] { font-size: 11px; line-height: 1.35; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .leading-relaxed { line-height: 1.625; }
+
+    /* Colors */
+    .bg-white { background-color: #ffffff; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-50\/60 { background-color: rgba(248, 250, 252, 0.6); }
+    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.7); }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-300 { background-color: #cbd5e1; }
+    .bg-slate-900 { background-color: #0f172a; }
+    .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.95); }
+    .bg-indigo-50\/70 { background-color: rgba(238, 242, 255, 0.7); }
+    .bg-indigo-50\/80 { background-color: rgba(238, 242, 255, 0.8); }
+    .bg-indigo-50\/90 { background-color: rgba(238, 242, 255, 0.9); }
+    .bg-indigo-500\/30 { background-color: rgba(99, 102, 241, 0.3); }
+    .bg-indigo-600 { background-color: #4f46e5; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-500\/30 { background-color: rgba(244, 63, 94, 0.3); }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-50\/95 { background-color: rgba(255, 251, 235, 0.95); }
+
+    .text-white { color: #ffffff; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-900 { color: #0f172a; }
+    .text-indigo-300 { color: #a5b4fc; }
+    .text-indigo-600 { color: #4f46e5; }
+    .text-indigo-700 { color: #4338ca; }
+    .text-indigo-900 { color: #312e81; }
+    .text-indigo-950 { color: #1e1b4b; }
+    .text-emerald-600 { color: #059669; }
+    .text-emerald-700 { color: #047857; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+
+    /* Borders, Dividers, Radius, Shadows */
+    .border { border-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-b-2 { border-bottom-width: 2px; }
+    .border-collapse { border-collapse: collapse; }
+    .border-transparent { border-color: transparent; }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-200\/70 { border-color: rgba(226, 232, 240, 0.7); }
+    .border-slate-200\/80 { border-color: rgba(226, 232, 240, 0.8); }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-indigo-100 { border-color: #e0e7ff; }
+    .border-indigo-200 { border-color: #c7d2fe; }
+    .border-indigo-600 { border-color: #4f46e5; }
+    .border-rose-600 { border-color: #e11d48; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-amber-200\/70 { border-color: rgba(253, 230, 138, 0.7); }
+    .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #f1f5f9; }
+
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .shadow-sm { box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08); }
+    .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+    /* Transitions & Interactive States */
+    .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+    .transition-all { transition: all 0.15s ease; }
+
+    .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+    .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+    .hover\:bg-slate-200:hover { background-color: #e2e8f0; }
+    .hover\:bg-slate-200\/70:hover { background-color: rgba(226, 232, 240, 0.7); }
+    .hover\:bg-indigo-50:hover { background-color: #eef2ff; }
+    .hover\:bg-indigo-50\/70:hover { background-color: rgba(238, 242, 255, 0.7); }
+    .hover\:bg-indigo-100:hover { background-color: #e0e7ff; }
+    .hover\:bg-indigo-700:hover { background-color: #4338ca; }
+    .hover\:border-indigo-200:hover { border-color: #c7d2fe; }
+    .hover\:text-indigo-600:hover { color: #4f46e5; }
+    .hover\:text-indigo-700:hover { color: #4338ca; }
+    .hover\:text-indigo-900:hover { color: #312e81; }
+    .hover\:text-slate-800:hover { color: #1e293b; }
+    .hover\:text-slate-900:hover { color: #0f172a; }
+
+    .focus\:bg-white:focus { background-color: #ffffff; }
+    .focus\:border-indigo-500:focus { border-color: #6366f1; }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+    .disabled\:opacity-40:disabled { opacity: 0.4; }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:inline-block { display: inline-block; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:self-center { align-self: center; }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:h-\[430px\] { height: 430px; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-4 { grid-column: span 4 / span 4; }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:col-span-8 { grid-column: span 8 / span 8; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h16" />
+            <rect x="5" y="12" width="3.5" height="7" rx="0.5" fill="currentColor" fill-opacity="0.25" />
+            <rect x="8.5" y="8.5" width="3.5" height="10.5" rx="0.5" fill="currentColor" fill-opacity="0.25" />
+            <rect x="12" y="6" width="3.5" height="13" rx="0.5" fill="currentColor" fill-opacity="0.25" />
+            <rect x="15.5" y="9.5" width="3.5" height="9.5" rx="0.5" fill="currentColor" fill-opacity="0.25" />
+            <path d="M4 14C7 10 10 5 14 6s4.5 4 6 5" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">黎曼积分和互动探索器</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-help-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>函数语法</span>
+        </button>
+        <button id="btn-reset-all" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span class="hidden sm:inline">重置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Syntax Help Drawer (Hidden by default) -->
+  <div id="help-drawer" class="hidden bg-indigo-50/90 border-b border-indigo-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-700">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+        <span><strong class="text-indigo-900">运算：</strong><code class="font-mono-num bg-white px-1 py-0.5 rounded border border-indigo-100">+ - * / ^</code>（支持隐式乘法如 <code class="font-mono-num">2x</code>、<code class="font-mono-num">3sin(x)</code>）</span>
+        <span><strong class="text-indigo-900">常数：</strong><code class="font-mono-num bg-white px-1 py-0.5 rounded border border-indigo-100">pi</code>、<code class="font-mono-num bg-white px-1 py-0.5 rounded border border-indigo-100">π</code>、<code class="font-mono-num bg-white px-1 py-0.5 rounded border border-indigo-100">e</code>（区间端点也支持表达式如 <code class="font-mono-num">2*pi</code>）</span>
+        <span><strong class="text-indigo-900">函数：</strong><code class="font-mono-num bg-white px-1 py-0.5 rounded border border-indigo-100">sin cos tan asin acos atan sinh cosh tanh sqrt cbrt abs ln log exp floor ceil</code></span>
+      </div>
+      <button id="btn-help-close" type="button" class="self-start sm:self-center text-indigo-700 hover:text-indigo-900 font-medium shrink-0">收起</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Column: Controls -->
+      <section class="lg:col-span-4 space-y-4">
+        <!-- Function & Interval Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+          <!-- Function Input -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="input-fn" class="text-sm font-semibold text-slate-800">被积函数 <span class="font-mono-num text-indigo-600">f(x)</span></label>
+              <span id="fn-status-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">有效</span>
+            </div>
+            <div class="relative flex items-center">
+              <span class="absolute left-3 text-sm font-mono-num text-slate-400 select-none">f(x) =</span>
+              <input
+                id="input-fn"
+                type="text"
+                value="x^2"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="例如: x^2 + sin(x)"
+                class="w-full pl-16 pr-3 py-2.5 text-sm font-mono-num bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+              />
+            </div>
+            <p id="fn-error" class="hidden mt-1.5 text-xs text-rose-600 font-medium"></p>
+
+            <!-- Preset Chips -->
+            <div class="mt-2.5">
+              <span class="text-[11px] font-medium text-slate-400 block mb-1.5">快速示例</span>
+              <div id="preset-container" class="flex flex-wrap gap-1.5">
+                <button type="button" data-fn="x^2" data-a="0" data-b="2" data-n="8" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">x²</button>
+                <button type="button" data-fn="sin(x)" data-a="0" data-b="pi" data-n="10" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">sin(x)</button>
+                <button type="button" data-fn="x^3 - 3x" data-a="-2" data-b="2" data-n="12" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">x³-3x</button>
+                <button type="button" data-fn="1 / (1 + x^2)" data-a="0" data-b="1" data-n="10" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">1/(1+x²)</button>
+                <button type="button" data-fn="exp(-x^2)" data-a="-2" data-b="2" data-n="16" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">e^(-x²)</button>
+                <button type="button" data-fn="sqrt(4 - x^2)" data-a="-2" data-b="2" data-n="16" class="preset-btn px-2.5 py-1 text-xs font-mono-num rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-colors">√(4-x²)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100"></div>
+
+          <!-- Integration Interval -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-sm font-semibold text-slate-800">积分区间 <span class="font-mono-num text-indigo-600">[a, b]</span></span>
+              <button id="btn-swap-bounds" type="button" title="交换上下限" class="text-xs text-slate-500 hover:text-indigo-600 inline-flex items-center gap-1 transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                交换
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-a" class="block text-xs text-slate-500 mb-1">下限 a</label>
+                <input
+                  id="input-a"
+                  type="text"
+                  value="0"
+                  spellcheck="false"
+                  autocomplete="off"
+                  class="w-full px-3 py-2 text-sm font-mono-num bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                />
+              </div>
+              <div>
+                <label for="input-b" class="block text-xs text-slate-500 mb-1">上限 b</label>
+                <input
+                  id="input-b"
+                  type="text"
+                  value="2"
+                  spellcheck="false"
+                  autocomplete="off"
+                  class="w-full px-3 py-2 text-sm font-mono-num bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition-all"
+                />
+              </div>
+            </div>
+            <p id="interval-error" class="hidden mt-1.5 text-xs text-rose-600 font-medium"></p>
+            <p id="interval-note" class="hidden mt-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5"></p>
+          </div>
+
+          <div class="border-t border-slate-100"></div>
+
+          <!-- Number of Rectangles -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="input-n-num" class="text-sm font-semibold text-slate-800">小矩形个数 <span class="font-mono-num text-indigo-600">n</span></label>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-n-half" type="button" class="px-2 py-0.5 text-xs font-mono-num text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors">÷2</button>
+                <input
+                  id="input-n-num"
+                  type="number"
+                  min="1"
+                  max="1000"
+                  step="1"
+                  value="8"
+                  class="w-20 px-2 py-1 text-center text-sm font-mono-num font-semibold text-indigo-700 bg-indigo-50/70 border border-indigo-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                />
+                <button id="btn-n-double" type="button" class="px-2 py-0.5 text-xs font-mono-num text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors">×2</button>
+              </div>
+            </div>
+
+            <input
+              id="input-n-slider"
+              type="range"
+              min="1"
+              max="200"
+              step="1"
+              value="8"
+              class="w-full"
+            />
+            <div class="flex justify-between text-[11px] font-mono-num text-slate-400 mt-1">
+              <span>1</span>
+              <span>50</span>
+              <span>100</span>
+              <span>150</span>
+              <span>200+</span>
+            </div>
+
+            <!-- Quick N presets & Play Animation -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" data-n-preset="4" class="n-preset-btn px-2 py-1 text-xs font-mono-num rounded-md bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">4</button>
+                <button type="button" data-n-preset="10" class="n-preset-btn px-2 py-1 text-xs font-mono-num rounded-md bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">10</button>
+                <button type="button" data-n-preset="25" class="n-preset-btn px-2 py-1 text-xs font-mono-num rounded-md bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">25</button>
+                <button type="button" data-n-preset="50" class="n-preset-btn px-2 py-1 text-xs font-mono-num rounded-md bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">50</button>
+                <button type="button" data-n-preset="100" class="n-preset-btn px-2 py-1 text-xs font-mono-num rounded-md bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition-colors">100</button>
+              </div>
+              <button id="btn-animate" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">
+                <svg id="icon-play" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <svg id="icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" />
+                  <rect x="14" y="4" width="4" height="16" />
+                </svg>
+                <span id="animate-label">收敛动画</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-100"></div>
+
+          <!-- Sampling Method -->
+          <div>
+            <span class="text-sm font-semibold text-slate-800 block mb-2">取样方式（黎曼和类型）</span>
+            <div id="method-grid" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-method="left" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">左端点</button>
+              <button type="button" data-method="right" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">右端点</button>
+              <button type="button" data-method="midpoint" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">中点法</button>
+              <button type="button" data-method="upper" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">达布上和</button>
+              <button type="button" data-method="lower" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">达布下和</button>
+              <button type="button" data-method="trapezoid" class="method-btn px-2 py-2 text-xs font-medium rounded-xl border transition-all text-center">梯形法</button>
+            </div>
+            <p id="method-desc" class="mt-2 text-xs text-slate-500 leading-relaxed"></p>
+          </div>
+
+          <!-- Display Toggles -->
+          <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-points" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>显示取样点</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-exact-fill" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span>叠加真值阴影</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Metrics & Interactive Graph -->
+      <section class="lg:col-span-8 space-y-4">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5">
+            <div class="text-xs font-medium text-slate-500 mb-1">黎曼和 <span class="font-mono-num">Sₙ</span></div>
+            <div id="kpi-riemann" class="text-lg sm:text-xl font-bold font-mono-num text-indigo-600 truncate">—</div>
+            <div id="kpi-method-tag" class="text-[11px] text-slate-400 mt-0.5 truncate">左端点法</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5">
+            <div class="text-xs font-medium text-slate-500 mb-1">精确积分参考 <span class="font-mono-num">I</span></div>
+            <div id="kpi-exact" class="text-lg sm:text-xl font-bold font-mono-num text-emerald-600 truncate">—</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 truncate">高精度数值积分</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5">
+            <div class="text-xs font-medium text-slate-500 mb-1">绝对误差 <span class="font-mono-num">|Sₙ - I|</span></div>
+            <div id="kpi-error" class="text-lg sm:text-xl font-bold font-mono-num text-slate-800 truncate">—</div>
+            <div id="kpi-rel-error" class="text-[11px] font-mono-num text-slate-400 mt-0.5 truncate">相对误差 —</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5">
+            <div class="text-xs font-medium text-slate-500 mb-1">子区间步长 <span class="font-mono-num">Δx</span></div>
+            <div id="kpi-dx" class="text-lg sm:text-xl font-bold font-mono-num text-slate-800 truncate">—</div>
+            <div id="kpi-interval-len" class="text-[11px] font-mono-num text-slate-400 mt-0.5 truncate">区间宽度 —</div>
+          </div>
+        </div>
+
+        <!-- Interactive Canvas Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <!-- Canvas Toolbar -->
+          <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-indigo-500/30 border border-indigo-600 inline-block"></span>
+                <span>正面积 (f ≥ 0)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-sm bg-rose-500/30 border border-rose-600 inline-block"></span>
+                <span>负面积 (f &lt; 0)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-4 h-0.5 bg-slate-900 inline-block rounded-full"></span>
+                <span>y = f(x)</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button id="btn-zoom-in" type="button" title="放大视图" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /><line x1="11" y1="8" x2="11" y2="14" /><line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </button>
+              <button id="btn-zoom-out" type="button" title="缩小视图" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /><line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </button>
+              <button id="btn-fit-view" type="button" title="自适应视图" class="px-2 py-1 text-xs font-medium rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors">
+                自适应
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Area -->
+          <div id="canvas-wrapper" class="canvas-container relative w-full h-[360px] sm:h-[430px] bg-white select-none">
+            <canvas id="riemann-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+            <!-- Hover Tooltip -->
+            <div id="canvas-tooltip" class="pointer-events-none hidden absolute z-10 bg-slate-900/95 text-white text-xs rounded-xl px-3 py-2 shadow-lg backdrop-blur-sm max-w-[230px]">
+              <div id="tt-title" class="font-semibold text-indigo-300 mb-1">第 1 个矩形</div>
+              <div id="tt-body" class="space-y-0.5 font-mono-num text-[11px] text-slate-100"></div>
+            </div>
+
+            <!-- Singularity / Domain Warning Pill -->
+            <div id="domain-warning" class="hidden absolute bottom-3 left-3 z-10 bg-amber-50/95 border border-amber-200 text-amber-800 text-xs px-3 py-1.5 rounded-lg shadow-sm">
+              部分子区间存在无定义点或无穷大，已自动跳过无效矩形。
+            </div>
+          </div>
+
+          <!-- Formula Bar -->
+          <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div id="formula-display" class="font-mono-num text-slate-700 overflow-x-auto whitespace-nowrap">
+              Sₙ = Σ f(xᵢ*) · Δx
+            </div>
+            <div class="text-[11px] text-slate-400 shrink-0">悬停查看单个矩形 · 滚轮缩放 · 拖拽平移</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Tabbed Analysis Section -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+      <div class="border-b border-slate-200 px-4 sm:px-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-1" role="tablist">
+          <button id="tab-comparison" type="button" role="tab" aria-selected="true" class="tab-btn px-3 sm:px-4 py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition-colors">
+            多方法对比与收敛趋势
+          </button>
+          <button id="tab-table" type="button" role="tab" aria-selected="false" class="tab-btn px-3 sm:px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors">
+            子区间矩形明细
+          </button>
+        </div>
+        <span id="table-count-badge" class="hidden sm:inline-block text-xs font-mono-num text-slate-400"></span>
+      </div>
+
+      <!-- Panel 1: Comparison + Convergence Chart -->
+      <div id="panel-comparison" class="p-4 sm:p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="py-2 pr-3 font-semibold">近似方法</th>
+                  <th class="py-2 px-3 font-semibold text-right">计算值 Sₙ</th>
+                  <th class="py-2 px-3 font-semibold text-right">绝对误差</th>
+                  <th class="py-2 pl-3 font-semibold text-right">相对误差</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody" class="divide-y divide-slate-100 font-mono-num">
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-700">黎曼和随矩形数 n 的收敛曲线</span>
+              <span class="text-[11px] text-slate-400">虚线 = 精确参考值</span>
+            </div>
+            <div class="relative flex-1 min-h-[200px] h-52 bg-slate-50/70 rounded-xl border border-slate-200/70 p-2">
+              <canvas id="convergence-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Subinterval Detail Table -->
+      <div id="panel-table" class="hidden p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span id="table-info">显示每个子区间的取样点与面积贡献（悬停行可在上方图像高亮对应矩形）</span>
+          <div id="table-pagination" class="hidden items-center gap-2">
+            <button id="btn-page-prev" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40">上一页</button>
+            <span id="page-indicator" class="font-mono-num text-slate-600">1 / 1</span>
+            <button id="btn-page-next" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40">下一页</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="py-2 px-3 font-semibold">序号 i</th>
+                <th class="py-2 px-3 font-semibold">子区间 [xᵢ₋₁, xᵢ]</th>
+                <th class="py-2 px-3 font-semibold text-right">取样点 xᵢ*</th>
+                <th class="py-2 px-3 font-semibold text-right">高度 f(xᵢ*)</th>
+                <th class="py-2 px-3 font-semibold text-right">矩形面积 f(xᵢ*)·Δx</th>
+              </tr>
+            </thead>
+            <tbody id="subinterval-tbody" class="divide-y divide-slate-100 font-mono-num">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Safe Recursive-Descent Math Expression Parser (No eval)
+      // ============================================================
+      const MATH_FUNCS = {
+        sin: Math.sin,
+        cos: Math.cos,
+        tan: Math.tan,
+        asin: Math.asin,
+        acos: Math.acos,
+        atan: Math.atan,
+        sinh: Math.sinh,
+        cosh: Math.cosh,
+        tanh: Math.tanh,
+        sqrt: Math.sqrt,
+        cbrt: Math.cbrt,
+        abs: Math.abs,
+        ln: Math.log,
+        log: (v) => Math.log10(v),
+        log10: Math.log10,
+        log2: Math.log2,
+        exp: Math.exp,
+        floor: Math.floor,
+        ceil: Math.ceil,
+        round: Math.round,
+        sec: (v) => 1 / Math.cos(v),
+        csc: (v) => 1 / Math.sin(v),
+        cot: (v) => 1 / Math.tan(v),
+      };
+
+      const MATH_CONSTS = {
+        pi: Math.PI,
+        e: Math.E,
+      };
+
+      function tokenize(raw) {
+        const str = raw.replace(/π/g, 'pi').replace(/²/g, '^2').replace(/³/g, '^3').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+        const tokens = [];
+        let i = 0;
+        while (i < str.length) {
+          const ch = str[i];
+          if (/\s/.test(ch)) {
+            i++;
+            continue;
+          }
+          if (/[0-9.]/.test(ch)) {
+            let numStr = '';
+            let dotCount = 0;
+            while (i < str.length && /[0-9.]/.test(str[i])) {
+              if (str[i] === '.') dotCount++;
+              numStr += str[i++];
+            }
+            if (dotCount > 1 || numStr === '.') {
+              throw new Error(`数字格式无效: "${numStr}"`);
+            }
+            // Scientific notation e.g. 1e-3
+            if (i < str.length && (str[i] === 'e' || str[i] === 'E')) {
+              const next = str[i + 1];
+              if (next === '+' || next === '-' || /[0-9]/.test(next || '')) {
+                numStr += str[i++];
+                if (str[i] === '+' || str[i] === '-') numStr += str[i++];
+                if (!/[0-9]/.test(str[i] || '')) throw new Error('科学计数法指数不完整');
+                while (i < str.length && /[0-9]/.test(str[i])) numStr += str[i++];
+              }
+            }
+            tokens.push({ type: 'num', value: parseFloat(numStr) });
+            continue;
+          }
+          if (/[a-zA-Z_]/.test(ch)) {
+            let id = '';
+            while (i < str.length && /[a-zA-Z0-9_]/.test(str[i])) {
+              id += str[i++];
+            }
+            const lower = id.toLowerCase();
+            if (lower === 'x') {
+              tokens.push({ type: 'var', value: 'x' });
+            } else if (Object.prototype.hasOwnProperty.call(MATH_CONSTS, lower)) {
+              tokens.push({ type: 'num', value: MATH_CONSTS[lower] });
+            } else if (Object.prototype.hasOwnProperty.call(MATH_FUNCS, lower)) {
+              tokens.push({ type: 'func', value: lower });
+            } else {
+              throw new Error(`未知符号或函数: "${id}"`);
+            }
+            continue;
+          }
+          if ('+-*/^()'.includes(ch)) {
+            tokens.push({ type: 'op', value: ch });
+            i++;
+            continue;
+          }
+          throw new Error(`无法识别的字符: "${ch}"`);
+        }
+
+        // Insert implicit multiplication tokens
+        const result = [];
+        for (let j = 0; j < tokens.length; j++) {
+          const curr = tokens[j];
+          if (j > 0) {
+            const prev = tokens[j - 1];
+            const prevEndsExpr =
+              prev.type === 'num' ||
+              prev.type === 'var' ||
+              (prev.type === 'op' && prev.value === ')');
+            const currStartsExpr =
+              curr.type === 'var' ||
+              curr.type === 'func' ||
+              curr.type === 'num' ||
+              (curr.type === 'op' && curr.value === '(');
+            if (prevEndsExpr && currStartsExpr) {
+              result.push({ type: 'op', value: '*' });
+            }
+          }
+          result.push(curr);
+        }
+        return result;
+      }
+
+      function compileExpression(exprStr, allowVariable) {
+        const trimmed = (exprStr || '').trim();
+        if (!trimmed) {
+          throw new Error('表达式不能为空');
+        }
+        const tokens = tokenize(trimmed);
+        let pos = 0;
+
+        function peek() {
+          return tokens[pos] || null;
+        }
+        function consume() {
+          return tokens[pos++];
+        }
+
+        // Grammar:
+        // Expr   -> Term (('+' | '-') Term)*
+        // Term   -> Unary (('*' | '/') Unary)*
+        // Unary  -> ('+' | '-') Unary | Power
+        // Power  -> Primary ('^' Unary)?
+        // Primary -> num | var | func '(' Expr ')' | '(' Expr ')'
+
+        function parseExpr() {
+          let node = parseTerm();
+          while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const right = parseTerm();
+            const left = node;
+            node = op === '+' ? (x) => left(x) + right(x) : (x) => left(x) - right(x);
+          }
+          return node;
+        }
+
+        function parseTerm() {
+          let node = parseUnary();
+          while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/')) {
+            const op = consume().value;
+            const right = parseUnary();
+            const left = node;
+            node = op === '*' ? (x) => left(x) * right(x) : (x) => left(x) / right(x);
+          }
+          return node;
+        }
+
+        function parseUnary() {
+          if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+            const op = consume().value;
+            const operand = parseUnary();
+            return op === '-' ? (x) => -operand(x) : operand;
+          }
+          return parsePower();
+        }
+
+        function parsePower() {
+          const base = parsePrimary();
+          if (peek() && peek().type === 'op' && peek().value === '^') {
+            consume();
+            const exp = parseUnary();
+            return (x) => Math.pow(base(x), exp(x));
+          }
+          return base;
+        }
+
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) throw new Error('表达式不完整');
+
+          if (tok.type === 'num') {
+            consume();
+            const val = tok.value;
+            return () => val;
+          }
+          if (tok.type === 'var') {
+            if (!allowVariable) throw new Error('区间端点不能包含变量 x');
+            consume();
+            return (x) => x;
+          }
+          if (tok.type === 'func') {
+            consume();
+            const fn = MATH_FUNCS[tok.value];
+            if (!peek() || peek().type !== 'op' || peek().value !== '(') {
+              throw new Error(`函数 ${tok.value} 后需要括号，例如 ${tok.value}(x)`);
+            }
+            consume(); // '('
+            const arg = parseExpr();
+            if (!peek() || peek().type !== 'op' || peek().value !== ')') {
+              throw new Error(`函数 ${tok.value} 缺少右括号 ")"`);
+            }
+            consume(); // ')'
+            return (x) => fn(arg(x));
+          }
+          if (tok.type === 'op' && tok.value === '(') {
+            consume();
+            const inner = parseExpr();
+            if (!peek() || peek().type !== 'op' || peek().value !== ')') {
+              throw new Error('缺少右括号 ")"');
+            }
+            consume();
+            return inner;
+          }
+          throw new Error(`意外的符号: "${tok.value}"`);
+        }
+
+        const compiled = parseExpr();
+        if (pos < tokens.length) {
+          throw new Error(`多余的符号: "${tokens[pos].value}"`);
+        }
+        return compiled;
+      }
+
+      // ============================================================
+      // 2. Numerical Integration & Riemann Sum Calculations
+      // ============================================================
+      function safeEval(fn, x) {
+        try {
+          const y = fn(x);
+          return Number.isFinite(y) ? y : NaN;
+        } catch (e) {
+          return NaN;
+        }
+      }
+
+      // Composite Simpson's rule with high subdivisions for exact reference
+      function computeExactIntegral(fn, a, b) {
+        if (a === b) return 0;
+        const N = 2000; // even
+        const h = (b - a) / N;
+        let sum = 0;
+        let validPanels = 0;
+
+        for (let i = 0; i < N; i += 2) {
+          const x0 = a + i * h;
+          const x1 = a + (i + 1) * h;
+          const x2 = a + (i + 2) * h;
+          let y0 = safeEval(fn, x0);
+          let y1 = safeEval(fn, x1);
+          let y2 = safeEval(fn, x2);
+
+          // Handle endpoint singularities softly using slight inward nudge
+          if (!Number.isFinite(y0)) y0 = safeEval(fn, x0 + h * 1e-4);
+          if (!Number.isFinite(y2)) y2 = safeEval(fn, x2 - h * 1e-4);
+
+          if (Number.isFinite(y0) && Number.isFinite(y1) && Number.isFinite(y2)) {
+            sum += (y0 + 4 * y1 + y2) * (h / 3);
+            validPanels++;
+          }
+        }
+        return validPanels > 0 ? sum : NaN;
+      }
+
+      function computeRiemannData(fn, a, b, n, method) {
+        const dx = (b - a) / n;
+        const rects = [];
+        let totalSum = 0;
+        let hasInvalid = false;
+
+        for (let i = 0; i < n; i++) {
+          const x0 = a + i * dx;
+          const x1 = a + (i + 1) * dx;
+          let sampleX = x0;
+          let height = NaN;
+          let yLeft = NaN;
+          let yRight = NaN;
+
+          if (method === 'left') {
+            sampleX = x0;
+            height = safeEval(fn, sampleX);
+          } else if (method === 'right') {
+            sampleX = x1;
+            height = safeEval(fn, sampleX);
+          } else if (method === 'midpoint') {
+            sampleX = 0.5 * (x0 + x1);
+            height = safeEval(fn, sampleX);
+          } else if (method === 'upper' || method === 'lower') {
+            const probes = 24;
+            let bestY = method === 'upper' ? -Infinity : Infinity;
+            let bestX = x0;
+            for (let k = 0; k <= probes; k++) {
+              const px = x0 + (dx * k) / probes;
+              const py = safeEval(fn, px);
+              if (Number.isFinite(py)) {
+                if ((method === 'upper' && py > bestY) || (method === 'lower' && py < bestY)) {
+                  bestY = py;
+                  bestX = px;
+                }
+              }
+            }
+            if (Number.isFinite(bestY)) {
+              height = bestY;
+              sampleX = bestX;
+            }
+          } else if (method === 'trapezoid') {
+            yLeft = safeEval(fn, x0);
+            yRight = safeEval(fn, x1);
+            if (Number.isFinite(yLeft) && Number.isFinite(yRight)) {
+              height = 0.5 * (yLeft + yRight);
+              sampleX = 0.5 * (x0 + x1);
+            }
+          }
+
+          if (Number.isFinite(height)) {
+            const area = height * dx;
+            totalSum += area;
+            rects.push({
+              index: i + 1,
+              x0,
+              x1,
+              sampleX,
+              height,
+              yLeft,
+              yRight,
+              area,
+              valid: true,
+            });
+          } else {
+            hasInvalid = true;
+            rects.push({
+              index: i + 1,
+              x0,
+              x1,
+              sampleX,
+              height: NaN,
+              yLeft,
+              yRight,
+              area: NaN,
+              valid: false,
+            });
+          }
+        }
+
+        return { dx, rects, totalSum, hasInvalid };
+      }
+
+      // ============================================================
+      // 3. Application State
+      // ============================================================
+      const METHOD_INFO = {
+        left: { name: '左端点法', desc: '取每个子区间左端点函数值 f(xᵢ₋₁) 作为矩形高，当函数单调递增时低估面积。' },
+        right: { name: '右端点法', desc: '取每个子区间右端点函数值 f(xᵢ) 作为矩形高，当函数单调递增时高估面积。' },
+        midpoint: { name: '中点法', desc: '取每个子区间中点函数值 f((xᵢ₋₁+xᵢ)/2) 作为矩形高，误差阶为 O(1/n²)，收敛更快。' },
+        upper: { name: '达布上和', desc: '取每个子区间内的最大值 sup f(x) 作为矩形高，始终大于等于真实积分（a < b 时）。' },
+        lower: { name: '达布下和', desc: '取每个子区间内的最小值 inf f(x) 作为矩形高，始终小于等于真实积分（a < b 时）。' },
+        trapezoid: { name: '梯形法', desc: '用连接 (xᵢ₋₁, f(xᵢ₋₁)) 与 (xᵢ, f(xᵢ)) 的梯形近似，等价于左端点和与右端点和的平均值。' },
+      };
+
+      const state = {
+        fnStr: 'x^2',
+        aStr: '0',
+        bStr: '2',
+        a: 0,
+        b: 2,
+        n: 8,
+        method: 'left',
+        showPoints: true,
+        showExactFill: false,
+        compiledFn: null,
+        fnError: null,
+        intervalError: null,
+        exactIntegral: NaN,
+        riemann: null,
+        hoveredRectIdx: -1,
+        activeTab: 'comparison',
+        tablePage: 1,
+        tablePageSize: 50,
+        // Viewport in math coordinates
+        view: {
+          xMin: -0.5,
+          xMax: 2.5,
+          yMin: -0.6,
+          yMax: 4.8,
+          isManual: false,
+        },
+        dragging: false,
+        dragStart: null,
+        animTimer: null,
+      };
+
+      // ============================================================
+      // 4. DOM Elements
+      // ============================================================
+      const el = {
+        inputFn: document.getElementById('input-fn'),
+        fnStatusBadge: document.getElementById('fn-status-badge'),
+        fnError: document.getElementById('fn-error'),
+        inputA: document.getElementById('input-a'),
+        inputB: document.getElementById('input-b'),
+        intervalError: document.getElementById('interval-error'),
+        intervalNote: document.getElementById('interval-note'),
+        inputNNum: document.getElementById('input-n-num'),
+        inputNSlider: document.getElementById('input-n-slider'),
+        btnNHalf: document.getElementById('btn-n-half'),
+        btnNDouble: document.getElementById('btn-n-double'),
+        btnSwapBounds: document.getElementById('btn-swap-bounds'),
+        btnAnimate: document.getElementById('btn-animate'),
+        iconPlay: document.getElementById('icon-play'),
+        iconPause: document.getElementById('icon-pause'),
+        animateLabel: document.getElementById('animate-label'),
+        methodDesc: document.getElementById('method-desc'),
+        togglePoints: document.getElementById('toggle-points'),
+        toggleExactFill: document.getElementById('toggle-exact-fill'),
+        kpiRiemann: document.getElementById('kpi-riemann'),
+        kpiMethodTag: document.getElementById('kpi-method-tag'),
+        kpiExact: document.getElementById('kpi-exact'),
+        kpiError: document.getElementById('kpi-error'),
+        kpiRelError: document.getElementById('kpi-rel-error'),
+        kpiDx: document.getElementById('kpi-dx'),
+        kpiIntervalLen: document.getElementById('kpi-interval-len'),
+        formulaDisplay: document.getElementById('formula-display'),
+        canvasWrapper: document.getElementById('canvas-wrapper'),
+        canvas: document.getElementById('riemann-canvas'),
+        tooltip: document.getElementById('canvas-tooltip'),
+        ttTitle: document.getElementById('tt-title'),
+        ttBody: document.getElementById('tt-body'),
+        domainWarning: document.getElementById('domain-warning'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        btnFitView: document.getElementById('btn-fit-view'),
+        btnHelpToggle: document.getElementById('btn-help-toggle'),
+        btnHelpClose: document.getElementById('btn-help-close'),
+        helpDrawer: document.getElementById('help-drawer'),
+        btnResetAll: document.getElementById('btn-reset-all'),
+        tabComparison: document.getElementById('tab-comparison'),
+        tabTable: document.getElementById('tab-table'),
+        panelComparison: document.getElementById('panel-comparison'),
+        panelTable: document.getElementById('panel-table'),
+        comparisonTbody: document.getElementById('comparison-tbody'),
+        convergenceCanvas: document.getElementById('convergence-canvas'),
+        subintervalTbody: document.getElementById('subinterval-tbody'),
+        tableCountBadge: document.getElementById('table-count-badge'),
+        tablePagination: document.getElementById('table-pagination'),
+        btnPagePrev: document.getElementById('btn-page-prev'),
+        btnPageNext: document.getElementById('btn-page-next'),
+        pageIndicator: document.getElementById('page-indicator'),
+      };
+
+      // ============================================================
+      // 5. Formatting Helpers
+      // ============================================================
+      function fmtNum(val, digits = 6) {
+        if (!Number.isFinite(val)) return '无定义';
+        if (Math.abs(val) < 1e-12) return '0';
+        if (Math.abs(val) >= 1e6 || (Math.abs(val) > 0 && Math.abs(val) < 1e-4)) {
+          return val.toExponential(4);
+        }
+        return parseFloat(val.toFixed(digits)).toString();
+      }
+
+      function fmtAxisTick(val) {
+        if (Math.abs(val) < 1e-10) return '0';
+        if (Math.abs(val) >= 1e5 || Math.abs(val) < 1e-3) return val.toExponential(1);
+        return parseFloat(val.toFixed(4)).toString();
+      }
+
+      // ============================================================
+      // 6. Auto-fit Viewport Calculation
+      // ============================================================
+      function autoFitViewport() {
+        if (!state.compiledFn || !Number.isFinite(state.a) || !Number.isFinite(state.b)) return;
+        const lo = Math.min(state.a, state.b);
+        const hi = Math.max(state.a, state.b);
+        const spanX = hi - lo || 2;
+        const padX = Math.max(spanX * 0.18, 0.25);
+
+        const xMin = lo - padX;
+        const xMax = hi + padX;
+
+        let yMin = 0;
+        let yMax = 0;
+        const samples = 240;
+        const vals = [];
+        for (let i = 0; i <= samples; i++) {
+          const x = lo + ((hi - lo) * i) / samples;
+          const y = safeEval(state.compiledFn, x);
+          if (Number.isFinite(y) && Math.abs(y) < 1e6) {
+            vals.push(y);
+          }
+        }
+        if (state.riemann && state.riemann.rects) {
+          for (const r of state.riemann.rects) {
+            if (r.valid && Math.abs(r.height) < 1e6) vals.push(r.height);
+          }
+        }
+
+        if (vals.length > 0) {
+          // Guard against extreme spikes by clamping outliers slightly if needed
+          vals.sort((p, q) => p - q);
+          const minVal = vals[0];
+          const maxVal = vals[vals.length - 1];
+          yMin = Math.min(0, minVal);
+          yMax = Math.max(0, maxVal);
+        }
+
+        let spanY = yMax - yMin;
+        if (spanY < 1e-6) {
+          yMin -= 1;
+          yMax += 1;
+          spanY = 2;
+        }
+        const padY = spanY * 0.16;
+
+        state.view.xMin = xMin;
+        state.view.xMax = xMax;
+        state.view.yMin = yMin - padY;
+        state.view.yMax = yMax + padY;
+        state.view.isManual = false;
+      }
+
+      // ============================================================
+      // 7. Canvas Rendering (Main Graph)
+      // ============================================================
+      function niceStep(range, targetTicks) {
+        const rough = range / Math.max(targetTicks, 1);
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+        const norm = rough / pow10;
+        let nice = 1;
+        if (norm < 1.5) nice = 1;
+        else if (norm < 3) nice = 2;
+        else if (norm < 7) nice = 5;
+        else nice = 10;
+        return nice * pow10;
+      }
+
+      function renderMainCanvas() {
+        const canvas = el.canvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const width = Math.round(rect.width * dpr);
+        const height = Math.round(rect.height * dpr);
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const pad = { top: 20, right: 20, bottom: 34, left: 48 };
+        const plotW = Math.max(W - pad.left - pad.right, 10);
+        const plotH = Math.max(H - pad.top - pad.bottom, 10);
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        const { xMin, xMax, yMin, yMax } = state.view;
+        const toPxX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+        const toPxY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+        // Draw Grid & Ticks
+        const xStep = niceStep(xMax - xMin, Math.floor(plotW / 80));
+        const yStep = niceStep(yMax - yMin, Math.floor(plotH / 55));
+
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "JetBrains Mono", monospace';
+
+        // Vertical grid lines
+        const xStart = Math.ceil(xMin / xStep) * xStep;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let x = xStart; x <= xMax + xStep * 0.001; x += xStep) {
+          const px = toPxX(x);
+          if (px < pad.left - 1 || px > W - pad.right + 1) continue;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, H - pad.bottom);
+          ctx.stroke();
+          ctx.fillText(fmtAxisTick(x), px, H - pad.bottom + 8);
+        }
+
+        // Horizontal grid lines
+        const yStart = Math.ceil(yMin / yStep) * yStep;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let y = yStart; y <= yMax + yStep * 0.001; y += yStep) {
+          const py = toPxY(y);
+          if (py < pad.top - 1 || py > H - pad.bottom + 1) continue;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(W - pad.right, py);
+          ctx.stroke();
+          ctx.fillText(fmtAxisTick(y), pad.left - 8, py);
+        }
+
+        // Clip to plot region for curve and rectangles
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left, pad.top, plotW, plotH);
+        ctx.clip();
+
+        // Axes (x=0, y=0)
+        const zeroX = toPxX(0);
+        const zeroY = toPxY(0);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.25;
+        if (zeroY >= pad.top && zeroY <= H - pad.bottom) {
+          ctx.beginPath();
+          ctx.moveTo(pad.left, zeroY);
+          ctx.lineTo(W - pad.right, zeroY);
+          ctx.stroke();
+        }
+        if (zeroX >= pad.left && zeroX <= W - pad.right) {
+          ctx.beginPath();
+          ctx.moveTo(zeroX, pad.top);
+          ctx.lineTo(zeroX, H - pad.bottom);
+          ctx.stroke();
+        }
+
+        if (state.compiledFn && !state.fnError && !state.intervalError && state.riemann) {
+          // Optional: Exact integral shaded area
+          if (state.showExactFill && state.a !== state.b) {
+            const lo = Math.min(state.a, state.b);
+            const hi = Math.max(state.a, state.b);
+            const steps = 260;
+            ctx.beginPath();
+            let started = false;
+            let lastValidX = lo;
+            for (let i = 0; i <= steps; i++) {
+              const x = lo + ((hi - lo) * i) / steps;
+              const y = safeEval(state.compiledFn, x);
+              if (Number.isFinite(y)) {
+                const px = toPxX(x);
+                const py = toPxY(y);
+                if (!started) {
+                  ctx.moveTo(px, zeroY);
+                  ctx.lineTo(px, py);
+                  started = true;
+                } else {
+                  ctx.lineTo(px, py);
+                }
+                lastValidX = x;
+              }
+            }
+            if (started) {
+              ctx.lineTo(toPxX(lastValidX), zeroY);
+              ctx.closePath();
+              ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+              ctx.fill();
+            }
+          }
+
+          // Draw Riemann Rectangles or Trapezoids
+          const rects = state.riemann.rects;
+          const showBorders = state.n <= 120;
+
+          for (let i = 0; i < rects.length; i++) {
+            const r = rects[i];
+            if (!r.valid) continue;
+
+            const isHovered = i === state.hoveredRectIdx;
+            const px0 = toPxX(r.x0);
+            const px1 = toPxX(r.x1);
+            const isPositive = r.height >= 0;
+
+            const fillNormal = isPositive ? 'rgba(79, 70, 229, 0.24)' : 'rgba(225, 29, 72, 0.24)';
+            const fillHover = isPositive ? 'rgba(79, 70, 229, 0.48)' : 'rgba(225, 29, 72, 0.48)';
+            const strokeColor = isPositive
+              ? (isHovered ? '#312e81' : 'rgba(79, 70, 229, 0.72)')
+              : (isHovered ? '#881337' : 'rgba(225, 29, 72, 0.72)');
+
+            ctx.fillStyle = isHovered ? fillHover : fillNormal;
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = isHovered ? 2 : 1;
+
+            if (state.method === 'trapezoid') {
+              const pyL = toPxY(r.yLeft);
+              const pyR = toPxY(r.yRight);
+              ctx.beginPath();
+              ctx.moveTo(px0, zeroY);
+              ctx.lineTo(px0, pyL);
+              ctx.lineTo(px1, pyR);
+              ctx.lineTo(px1, zeroY);
+              ctx.closePath();
+              ctx.fill();
+              if (showBorders || isHovered) ctx.stroke();
+            } else {
+              const pyH = toPxY(r.height);
+              const rx = Math.min(px0, px1);
+              const rw = Math.abs(px1 - px0);
+              const ry = Math.min(zeroY, pyH);
+              const rh = Math.abs(zeroY - pyH);
+              ctx.fillRect(rx, ry, rw, rh);
+              if (showBorders || isHovered) {
+                ctx.strokeRect(rx, ry, rw, rh);
+              }
+            }
+          }
+
+          // Interval boundary dashed markers (a and b)
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#6366f1';
+          ctx.lineWidth = 1.25;
+          for (const bound of [state.a, state.b]) {
+            const bx = toPxX(bound);
+            ctx.beginPath();
+            ctx.moveTo(bx, pad.top);
+            ctx.lineTo(bx, H - pad.bottom);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Draw smooth function curve y = f(x)
+          ctx.beginPath();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.25;
+          const curveSteps = Math.max(Math.round(plotW * 1.5), 320);
+          let penDown = false;
+          let prevPy = null;
+
+          for (let i = 0; i <= curveSteps; i++) {
+            const x = xMin + ((xMax - xMin) * i) / curveSteps;
+            const y = safeEval(state.compiledFn, x);
+            if (!Number.isFinite(y)) {
+              penDown = false;
+              prevPy = null;
+              continue;
+            }
+            const px = toPxX(x);
+            const py = toPxY(y);
+            // Break line on huge vertical asymptote jumps
+            if (prevPy !== null && Math.abs(py - prevPy) > plotH * 1.8) {
+              penDown = false;
+            }
+            if (!penDown) {
+              ctx.moveTo(px, py);
+              penDown = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+            prevPy = py;
+          }
+          ctx.stroke();
+
+          // Draw Sample Points
+          if (state.showPoints && state.n <= 80) {
+            for (let i = 0; i < rects.length; i++) {
+              const r = rects[i];
+              if (!r.valid) continue;
+              const isHovered = i === state.hoveredRectIdx;
+              const sx = toPxX(r.sampleX);
+              const sy = toPxY(r.height);
+              ctx.beginPath();
+              ctx.arc(sx, sy, isHovered ? 5 : 3.2, 0, Math.PI * 2);
+              ctx.fillStyle = isHovered ? '#4f46e5' : '#ffffff';
+              ctx.fill();
+              ctx.lineWidth = isHovered ? 2.2 : 1.75;
+              ctx.strokeStyle = r.height >= 0 ? '#4f46e5' : '#e11d48';
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.restore(); // end clip
+
+        // Plot border
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 8. Convergence Chart Rendering
+      // ============================================================
+      function renderConvergenceCanvas() {
+        const canvas = el.convergenceCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        if (!state.compiledFn || state.fnError || state.intervalError || !Number.isFinite(state.exactIntegral)) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('输入有效函数与区间以查看收敛曲线', W / 2, H / 2);
+          ctx.restore();
+          return;
+        }
+
+        const nValues = [2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];
+        if (!nValues.includes(state.n) && state.n <= 200) {
+          nValues.push(state.n);
+          nValues.sort((a, b) => a - b);
+        }
+
+        const points = nValues.map((nv) => {
+          const res = computeRiemannData(state.compiledFn, state.a, state.b, nv, state.method);
+          return { n: nv, val: res.totalSum };
+        }).filter((p) => Number.isFinite(p.val));
+
+        if (points.length === 0) {
+          ctx.restore();
+          return;
+        }
+
+        const pad = { top: 16, right: 16, bottom: 26, left: 48 };
+        const plotW = Math.max(W - pad.left - pad.right, 10);
+        const plotH = Math.max(H - pad.top - pad.bottom, 10);
+
+        const allY = points.map((p) => p.val).concat([state.exactIntegral]);
+        let yMin = Math.min(...allY);
+        let yMax = Math.max(...allY);
+        if (Math.abs(yMax - yMin) < 1e-6) {
+          yMin -= 0.5;
+          yMax += 0.5;
+        } else {
+          const py = (yMax - yMin) * 0.18;
+          yMin -= py;
+          yMax += py;
+        }
+
+        const nMax = points[points.length - 1].n;
+        const toX = (nv) => pad.left + (Math.log2(nv) / Math.log2(nMax)) * plotW;
+        const toY = (yv) => pad.top + ((yMax - yv) / (yMax - yMin)) * plotH;
+
+        // Horizontal reference lines
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let k = 0; k <= 3; k++) {
+          const yv = yMin + ((yMax - yMin) * k) / 3;
+          const py = toY(yv);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(W - pad.right, py);
+          ctx.stroke();
+          ctx.fillText(fmtAxisTick(yv), pad.left - 6, py);
+        }
+
+        // X axis labels
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (const tickN of [2, 8, 32, 128]) {
+          if (tickN > nMax) continue;
+          const px = toX(tickN);
+          ctx.fillText(`n=${tickN}`, px, H - pad.bottom + 7);
+        }
+
+        // Exact integral dashed line
+        const exactPy = toY(state.exactIntegral);
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, exactPy);
+        ctx.lineTo(W - pad.right, exactPy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Curve for current method
+        ctx.strokeStyle = '#4f46e5';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        points.forEach((p, idx) => {
+          const px = toX(p.n);
+          const py = toY(p.val);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Dots
+        points.forEach((p) => {
+          const px = toX(p.n);
+          const py = toY(p.val);
+          const isCurrent = p.n === state.n;
+          ctx.beginPath();
+          ctx.arc(px, py, isCurrent ? 4.5 : 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = isCurrent ? '#4f46e5' : '#ffffff';
+          ctx.fill();
+          ctx.lineWidth = 1.75;
+          ctx.strokeStyle = '#4f46e5';
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 9. UI Update Functions
+      // ============================================================
+      function updateMethodButtons() {
+        document.querySelectorAll('.method-btn').forEach((btn) => {
+          const m = btn.getAttribute('data-method');
+          if (m === state.method) {
+            btn.className = 'method-btn px-2 py-2 text-xs font-semibold rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-sm transition-all text-center';
+          } else {
+            btn.className = 'method-btn px-2 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-200 hover:text-indigo-700 transition-all text-center';
+          }
+        });
+        el.methodDesc.textContent = METHOD_INFO[state.method].desc;
+      }
+
+      function renderComparisonTable() {
+        if (!state.compiledFn || state.fnError || state.intervalError) {
+          el.comparisonTbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400 font-sans">请输入有效的函数与积分区间</td></tr>';
+          return;
+        }
+        const methods = ['left', 'right', 'midpoint', 'upper', 'lower', 'trapezoid'];
+        const rows = methods.map((m) => {
+          const res = m === state.method ? state.riemann : computeRiemannData(state.compiledFn, state.a, state.b, state.n, m);
+          const absErr = Number.isFinite(state.exactIntegral) && Number.isFinite(res.totalSum)
+            ? Math.abs(res.totalSum - state.exactIntegral)
+            : NaN;
+          const relErr = Number.isFinite(absErr) && Math.abs(state.exactIntegral) > 1e-12
+            ? (absErr / Math.abs(state.exactIntegral)) * 100
+            : NaN;
+          const isActive = m === state.method;
+
+          return `
+            <tr data-row-method="${m}" class="cursor-pointer transition-colors ${isActive ? 'bg-indigo-50/80 font-semibold text-indigo-950' : 'hover:bg-slate-50 text-slate-700'}">
+              <td class="py-2.5 pr-3 font-sans flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-indigo-600' : 'bg-slate-300'}"></span>
+                <span>${METHOD_INFO[m].name}</span>
+              </td>
+              <td class="py-2.5 px-3 text-right">${fmtNum(res.totalSum, 6)}</td>
+              <td class="py-2.5 px-3 text-right">${fmtNum(absErr, 6)}</td>
+              <td class="py-2.5 pl-3 text-right text-slate-500">${Number.isFinite(relErr) ? relErr.toFixed(3) + '%' : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        el.comparisonTbody.innerHTML = rows;
+      }
+
+      function renderSubintervalTable() {
+        if (!state.riemann || state.fnError || state.intervalError) {
+          el.subintervalTbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400 font-sans">暂无数据</td></tr>';
+          el.tablePagination.classList.add('hidden');
+          el.tablePagination.classList.remove('flex');
+          el.tableCountBadge.textContent = '';
+          return;
+        }
+
+        const rects = state.riemann.rects;
+        const total = rects.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.tablePageSize));
+        if (state.tablePage > totalPages) state.tablePage = totalPages;
+
+        el.tableCountBadge.textContent = `共 ${total} 个子区间`;
+
+        if (totalPages > 1) {
+          el.tablePagination.classList.remove('hidden');
+          el.tablePagination.classList.add('flex');
+          el.pageIndicator.textContent = `${state.tablePage} / ${totalPages}`;
+          el.btnPagePrev.disabled = state.tablePage <= 1;
+          el.btnPageNext.disabled = state.tablePage >= totalPages;
+        } else {
+          el.tablePagination.classList.add('hidden');
+          el.tablePagination.classList.remove('flex');
+        }
+
+        const start = (state.tablePage - 1) * state.tablePageSize;
+        const end = Math.min(start + state.tablePageSize, total);
+
+        let html = '';
+        for (let i = start; i < end; i++) {
+          const r = rects[i];
+          const areaClass = !r.valid ? 'text-slate-400' : (r.area >= 0 ? 'text-indigo-700' : 'text-rose-600');
+          html += `
+            <tr data-rect-idx="${i}" class="hover:bg-indigo-50/70 transition-colors cursor-pointer">
+              <td class="py-1.5 px-3 text-slate-500">${r.index}</td>
+              <td class="py-1.5 px-3 text-slate-700">[${fmtNum(r.x0, 4)}, ${fmtNum(r.x1, 4)}]</td>
+              <td class="py-1.5 px-3 text-right text-slate-700">${fmtNum(r.sampleX, 4)}</td>
+              <td class="py-1.5 px-3 text-right text-slate-700">${fmtNum(r.height, 5)}</td>
+              <td class="py-1.5 px-3 text-right font-medium ${areaClass}">${fmtNum(r.area, 6)}</td>
+            </tr>
+          `;
+        }
+        el.subintervalTbody.innerHTML = html;
+      }
+
+      function recalculateAndRender(shouldAutoFit) {
+        // 1. Parse function
+        try {
+          state.compiledFn = compileExpression(state.fnStr, true);
+          state.fnError = null;
+          el.fnError.classList.add('hidden');
+          el.fnStatusBadge.textContent = '有效';
+          el.fnStatusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+        } catch (err) {
+          state.compiledFn = null;
+          state.fnError = err.message;
+          el.fnError.textContent = err.message;
+          el.fnError.classList.remove('hidden');
+          el.fnStatusBadge.textContent = '语法错误';
+          el.fnStatusBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-50 text-rose-700';
+        }
+
+        // 2. Parse interval [a, b]
+        try {
+          const evalA = compileExpression(state.aStr, false)(0);
+          const evalB = compileExpression(state.bStr, false)(0);
+          if (!Number.isFinite(evalA) || !Number.isFinite(evalB)) {
+            throw new Error('区间端点必须是有限实数');
+          }
+          state.a = evalA;
+          state.b = evalB;
+          state.intervalError = null;
+          el.intervalError.classList.add('hidden');
+
+          if (state.a > state.b) {
+            el.intervalNote.textContent = '提示：当前下限 a > 上限 b，步长 Δx 为负，黎曼和与定积分均按定向区间计算。';
+            el.intervalNote.classList.remove('hidden');
+          } else if (state.a === state.b) {
+            el.intervalNote.textContent = '提示：当前 a = b，区间长度为 0，积分结果为 0。';
+            el.intervalNote.classList.remove('hidden');
+          } else {
+            el.intervalNote.classList.add('hidden');
+          }
+        } catch (err) {
+          state.intervalError = err.message;
+          el.intervalError.textContent = err.message;
+          el.intervalError.classList.remove('hidden');
+          el.intervalNote.classList.add('hidden');
+        }
+
+        // 3. Compute integrals
+        if (state.compiledFn && !state.fnError && !state.intervalError) {
+          state.riemann = computeRiemannData(state.compiledFn, state.a, state.b, state.n, state.method);
+          state.exactIntegral = computeExactIntegral(state.compiledFn, state.a, state.b);
+
+          if (shouldAutoFit || !state.view.isManual) {
+            autoFitViewport();
+          }
+
+          // Update KPIs
+          const Sn = state.riemann.totalSum;
+          const I = state.exactIntegral;
+          const absErr = Number.isFinite(Sn) && Number.isFinite(I) ? Math.abs(Sn - I) : NaN;
+          const relErr = Number.isFinite(absErr) && Math.abs(I) > 1e-12 ? (absErr / Math.abs(I)) * 100 : NaN;
+
+          el.kpiRiemann.textContent = fmtNum(Sn, 6);
+          el.kpiMethodTag.textContent = METHOD_INFO[state.method].name;
+          el.kpiExact.textContent = fmtNum(I, 6);
+          el.kpiError.textContent = fmtNum(absErr, 6);
+          el.kpiRelError.textContent = Number.isFinite(relErr) ? `相对误差 ${relErr.toFixed(3)}%` : '相对误差 —';
+          el.kpiDx.textContent = fmtNum(state.riemann.dx, 5);
+          el.kpiIntervalLen.textContent = `区间宽度 ${fmtNum(state.b - state.a, 4)}`;
+
+          el.domainWarning.classList.toggle('hidden', !state.riemann.hasInvalid);
+
+          // Formula bar
+          const aDisp = fmtNum(state.a, 3);
+          const bDisp = fmtNum(state.b, 3);
+          const dxDisp = fmtNum(state.riemann.dx, 4);
+          el.formulaDisplay.textContent = `S_${state.n} = Σ_{i=1}^{${state.n}} f(xᵢ*) · Δx  |  [${aDisp}, ${bDisp}], Δx = (${bDisp} - ${aDisp}) / ${state.n} = ${dxDisp}`;
+        } else {
+          state.riemann = null;
+          state.exactIntegral = NaN;
+          el.kpiRiemann.textContent = '—';
+          el.kpiExact.textContent = '—';
+          el.kpiError.textContent = '—';
+          el.kpiRelError.textContent = '相对误差 —';
+          el.kpiDx.textContent = '—';
+          el.kpiIntervalLen.textContent = '区间宽度 —';
+          el.domainWarning.classList.add('hidden');
+        }
+
+        updateMethodButtons();
+        renderMainCanvas();
+        if (state.activeTab === 'comparison') {
+          renderComparisonTable();
+          renderConvergenceCanvas();
+        } else {
+          renderSubintervalTable();
+        }
+      }
+
+      // ============================================================
+      // 10. Animation Controller
+      // ============================================================
+      function stopAnimation() {
+        if (state.animTimer !== null) {
+          clearInterval(state.animTimer);
+          state.animTimer = null;
+        }
+        el.iconPlay.classList.remove('hidden');
+        el.iconPause.classList.add('hidden');
+        el.animateLabel.textContent = '收敛动画';
+      }
+
+      function toggleAnimation() {
+        if (state.animTimer !== null) {
+          stopAnimation();
+          return;
+        }
+        if (state.fnError || state.intervalError) return;
+
+        if (state.n >= 100) {
+          setN(2, false);
+        }
+        el.iconPlay.classList.add('hidden');
+        el.iconPause.classList.remove('hidden');
+        el.animateLabel.textContent = '暂停动画';
+
+        state.animTimer = setInterval(() => {
+          let nextN = state.n;
+          if (nextN < 15) nextN += 1;
+          else if (nextN < 40) nextN += 2;
+          else if (nextN < 100) nextN += 5;
+          else {
+            stopAnimation();
+            return;
+          }
+          setN(nextN, false);
+        }, 260);
+      }
+
+      function setN(val, stopAnim = true) {
+        if (stopAnim) stopAnimation();
+        const clamped = Math.max(1, Math.min(1000, Math.round(val) || 1));
+        state.n = clamped;
+        state.hoveredRectIdx = -1;
+        state.tablePage = 1;
+        el.inputNNum.value = clamped;
+        el.inputNSlider.value = Math.min(clamped, 200);
+        recalculateAndRender(false);
+      }
+
+      // ============================================================
+      // 11. Canvas Hover, Zoom & Pan Interactions
+      // ============================================================
+      function getCanvasPlotMetrics() {
+        const rect = el.canvas.getBoundingClientRect();
+        const pad = { top: 20, right: 20, bottom: 34, left: 48 };
+        return {
+          rect,
+          pad,
+          plotW: Math.max(rect.width - pad.left - pad.right, 10),
+          plotH: Math.max(rect.height - pad.top - pad.bottom, 10),
+        };
+      }
+
+      function updateHoverFromPointer(clientX, clientY) {
+        if (!state.riemann || state.dragging) {
+          el.tooltip.classList.add('hidden');
+          return;
+        }
+        const { rect, pad, plotW, plotH } = getCanvasPlotMetrics();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+
+        if (mx < pad.left || mx > rect.width - pad.right || my < pad.top || my > rect.height - pad.bottom) {
+          if (state.hoveredRectIdx !== -1) {
+            state.hoveredRectIdx = -1;
+            renderMainCanvas();
+          }
+          el.tooltip.classList.add('hidden');
+          return;
+        }
+
+        const mathX = state.view.xMin + ((mx - pad.left) / plotW) * (state.view.xMax - state.view.xMin);
+        const rects = state.riemann.rects;
+        let foundIdx = -1;
+        for (let i = 0; i < rects.length; i++) {
+          const r = rects[i];
+          const lo = Math.min(r.x0, r.x1);
+          const hi = Math.max(r.x0, r.x1);
+          if (mathX >= lo && mathX <= hi) {
+            foundIdx = i;
+            break;
+          }
+        }
+
+        if (foundIdx !== state.hoveredRectIdx) {
+          state.hoveredRectIdx = foundIdx;
+          renderMainCanvas();
+        }
+
+        if (foundIdx !== -1) {
+          const r = rects[foundIdx];
+          el.ttTitle.textContent = `第 ${r.index} / ${state.n} 个${state.method === 'trapezoid' ? '梯形' : '矩形'}`;
+          el.ttBody.innerHTML = r.valid
+            ? `
+              <div>区间: [${fmtNum(r.x0, 4)}, ${fmtNum(r.x1, 4)}]</div>
+              <div>取样点 x*: ${fmtNum(r.sampleX, 4)}</div>
+              <div>高度 f(x*): ${fmtNum(r.height, 5)}</div>
+              <div>面积: ${fmtNum(r.area, 6)}</div>
+            `
+            : '<div>该区间存在无定义点</div>';
+
+          el.tooltip.classList.remove('hidden');
+          const ttW = el.tooltip.offsetWidth || 180;
+          const ttH = el.tooltip.offsetHeight || 90;
+          let left = mx + 14;
+          let top = my - ttH - 10;
+          if (left + ttW > rect.width - 8) left = mx - ttW - 14;
+          if (top < 8) top = my + 14;
+          el.tooltip.style.left = `${Math.max(8, left)}px`;
+          el.tooltip.style.top = `${Math.max(8, top)}px`;
+        } else {
+          el.tooltip.classList.add('hidden');
+        }
+      }
+
+      function zoomViewport(factor, centerRatioX = 0.5, centerRatioY = 0.5) {
+        const { xMin, xMax, yMin, yMax } = state.view;
+        const cx = xMin + (xMax - xMin) * centerRatioX;
+        const cy = yMax - (yMax - yMin) * centerRatioY;
+        const newW = (xMax - xMin) * factor;
+        const newH = (yMax - yMin) * factor;
+        if (newW < 1e-5 || newW > 1e6) return;
+
+        state.view.xMin = cx - newW * centerRatioX;
+        state.view.xMax = state.view.xMin + newW;
+        state.view.yMax = cy + newH * centerRatioY;
+        state.view.yMin = state.view.yMax - newH;
+        state.view.isManual = true;
+        renderMainCanvas();
+      }
+
+      // ============================================================
+      // 12. Event Listeners
+      // ============================================================
+      el.inputFn.addEventListener('input', () => {
+        stopAnimation();
+        state.fnStr = el.inputFn.value;
+        state.view.isManual = false;
+        recalculateAndRender(true);
+      });
+
+      el.inputA.addEventListener('input', () => {
+        stopAnimation();
+        state.aStr = el.inputA.value;
+        state.view.isManual = false;
+        recalculateAndRender(true);
+      });
+
+      el.inputB.addEventListener('input', () => {
+        stopAnimation();
+        state.bStr = el.inputB.value;
+        state.view.isManual = false;
+        recalculateAndRender(true);
+      });
+
+      el.btnSwapBounds.addEventListener('click', () => {
+        stopAnimation();
+        const tmp = el.inputA.value;
+        el.inputA.value = el.inputB.value;
+        el.inputB.value = tmp;
+        state.aStr = el.inputA.value;
+        state.bStr = el.inputB.value;
+        state.view.isManual = false;
+        recalculateAndRender(true);
+      });
+
+      el.inputNSlider.addEventListener('input', () => {
+        setN(parseInt(el.inputNSlider.value, 10));
+      });
+
+      el.inputNNum.addEventListener('change', () => {
+        setN(parseInt(el.inputNNum.value, 10));
+      });
+
+      el.inputNNum.addEventListener('input', () => {
+        const v = parseInt(el.inputNNum.value, 10);
+        if (Number.isFinite(v) && v >= 1 && v <= 1000) {
+          stopAnimation();
+          state.n = v;
+          state.tablePage = 1;
+          el.inputNSlider.value = Math.min(v, 200);
+          recalculateAndRender(false);
+        }
+      });
+
+      el.btnNHalf.addEventListener('click', () => setN(Math.max(1, Math.floor(state.n / 2))));
+      el.btnNDouble.addEventListener('click', () => setN(Math.min(1000, state.n * 2)));
+
+      document.querySelectorAll('.n-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setN(parseInt(btn.getAttribute('data-n-preset'), 10));
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAnimation();
+          const fn = btn.getAttribute('data-fn');
+          const a = btn.getAttribute('data-a');
+          const b = btn.getAttribute('data-b');
+          const n = parseInt(btn.getAttribute('data-n'), 10);
+          el.inputFn.value = fn;
+          el.inputA.value = a;
+          el.inputB.value = b;
+          state.fnStr = fn;
+          state.aStr = a;
+          state.bStr = b;
+          state.n = n;
+          el.inputNNum.value = n;
+          el.inputNSlider.value = Math.min(n, 200);
+          state.view.isManual = false;
+          state.tablePage = 1;
+          recalculateAndRender(true);
+        });
+      });
+
+      document.querySelectorAll('.method-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.method = btn.getAttribute('data-method');
+          recalculateAndRender(false);
+        });
+      });
+
+      el.comparisonTbody.addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-row-method]');
+        if (!tr) return;
+        state.method = tr.getAttribute('data-row-method');
+        recalculateAndRender(false);
+      });
+
+      el.subintervalTbody.addEventListener('mouseover', (e) => {
+        const tr = e.target.closest('tr[data-rect-idx]');
+        if (!tr) return;
+        const idx = parseInt(tr.getAttribute('data-rect-idx'), 10);
+        if (idx !== state.hoveredRectIdx) {
+          state.hoveredRectIdx = idx;
+          renderMainCanvas();
+        }
+      });
+
+      el.subintervalTbody.addEventListener('mouseleave', () => {
+        if (state.hoveredRectIdx !== -1) {
+          state.hoveredRectIdx = -1;
+          renderMainCanvas();
+        }
+      });
+
+      el.togglePoints.addEventListener('change', () => {
+        state.showPoints = el.togglePoints.checked;
+        renderMainCanvas();
+      });
+
+      el.toggleExactFill.addEventListener('change', () => {
+        state.showExactFill = el.toggleExactFill.checked;
+        renderMainCanvas();
+      });
+
+      el.btnAnimate.addEventListener('click', toggleAnimation);
+
+      el.btnZoomIn.addEventListener('click', () => zoomViewport(0.78));
+      el.btnZoomOut.addEventListener('click', () => zoomViewport(1.28));
+      el.btnFitView.addEventListener('click', () => {
+        autoFitViewport();
+        renderMainCanvas();
+      });
+
+      // Canvas pointer & wheel interactions
+      el.canvas.addEventListener('pointerdown', (e) => {
+        state.dragging = true;
+        state.dragStart = {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          xMin: state.view.xMin,
+          xMax: state.view.xMax,
+          yMin: state.view.yMin,
+          yMax: state.view.yMax,
+        };
+        el.canvas.setPointerCapture(e.pointerId);
+        el.tooltip.classList.add('hidden');
+      });
+
+      el.canvas.addEventListener('pointermove', (e) => {
+        if (state.dragging && state.dragStart) {
+          const { plotW, plotH } = getCanvasPlotMetrics();
+          const dxPx = e.clientX - state.dragStart.clientX;
+          const dyPx = e.clientY - state.dragStart.clientY;
+          const spanX = state.dragStart.xMax - state.dragStart.xMin;
+          const spanY = state.dragStart.yMax - state.dragStart.yMin;
+          const shiftX = -(dxPx / plotW) * spanX;
+          const shiftY = (dyPx / plotH) * spanY;
+          state.view.xMin = state.dragStart.xMin + shiftX;
+          state.view.xMax = state.dragStart.xMax + shiftX;
+          state.view.yMin = state.dragStart.yMin + shiftY;
+          state.view.yMax = state.dragStart.yMax + shiftY;
+          state.view.isManual = true;
+          renderMainCanvas();
+        } else {
+          updateHoverFromPointer(e.clientX, e.clientY);
+        }
+      });
+
+      el.canvas.addEventListener('pointerup', (e) => {
+        state.dragging = false;
+        state.dragStart = null;
+        try {
+          el.canvas.releasePointerCapture(e.pointerId);
+        } catch (err) {
+          // ignore if not captured
+        }
+      });
+
+      el.canvas.addEventListener('pointerleave', () => {
+        if (!state.dragging) {
+          state.hoveredRectIdx = -1;
+          el.tooltip.classList.add('hidden');
+          renderMainCanvas();
+        }
+      });
+
+      el.canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const { rect, pad, plotW, plotH } = getCanvasPlotMetrics();
+        const rx = Math.max(0, Math.min(1, (e.clientX - rect.left - pad.left) / plotW));
+        const ry = Math.max(0, Math.min(1, (e.clientY - rect.top - pad.top) / plotH));
+        const factor = e.deltaY < 0 ? 0.88 : 1.14;
+        zoomViewport(factor, rx, ry);
+      }, { passive: false });
+
+      // Help drawer & Reset
+      el.btnHelpToggle.addEventListener('click', () => {
+        el.helpDrawer.classList.toggle('hidden');
+      });
+      el.btnHelpClose.addEventListener('click', () => {
+        el.helpDrawer.classList.add('hidden');
+      });
+
+      el.btnResetAll.addEventListener('click', () => {
+        stopAnimation();
+        el.inputFn.value = 'x^2';
+        el.inputA.value = '0';
+        el.inputB.value = '2';
+        state.fnStr = 'x^2';
+        state.aStr = '0';
+        state.bStr = '2';
+        state.n = 8;
+        state.method = 'left';
+        state.showPoints = true;
+        state.showExactFill = false;
+        state.tablePage = 1;
+        el.inputNNum.value = 8;
+        el.inputNSlider.value = 8;
+        el.togglePoints.checked = true;
+        el.toggleExactFill.checked = false;
+        state.view.isManual = false;
+        recalculateAndRender(true);
+      });
+
+      // Tabs
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        const isComp = tabName === 'comparison';
+        el.panelComparison.classList.toggle('hidden', !isComp);
+        el.panelTable.classList.toggle('hidden', isComp);
+
+        el.tabComparison.setAttribute('aria-selected', isComp ? 'true' : 'false');
+        el.tabTable.setAttribute('aria-selected', !isComp ? 'true' : 'false');
+
+        el.tabComparison.className = isComp
+          ? 'tab-btn px-3 sm:px-4 py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition-colors'
+          : 'tab-btn px-3 sm:px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+        el.tabTable.className = !isComp
+          ? 'tab-btn px-3 sm:px-4 py-3 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 transition-colors'
+          : 'tab-btn px-3 sm:px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors';
+
+        if (isComp) {
+          renderComparisonTable();
+          renderConvergenceCanvas();
+        } else {
+          renderSubintervalTable();
+        }
+      }
+
+      el.tabComparison.addEventListener('click', () => switchTab('comparison'));
+      el.tabTable.addEventListener('click', () => switchTab('table'));
+
+      el.btnPagePrev.addEventListener('click', () => {
+        if (state.tablePage > 1) {
+          state.tablePage--;
+          renderSubintervalTable();
+        }
+      });
+
+      el.btnPageNext.addEventListener('click', () => {
+        state.tablePage++;
+        renderSubintervalTable();
+      });
+
+      // Responsive canvas redraw on resize
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          renderMainCanvas();
+          if (state.activeTab === 'comparison') {
+            renderConvergenceCanvas();
+          }
+        });
+        ro.observe(el.canvasWrapper);
+        ro.observe(el.convergenceCanvas.parentElement);
+      } else {
+        window.addEventListener('resize', () => {
+          renderMainCanvas();
+          if (state.activeTab === 'comparison') {
+            renderConvergenceCanvas();
+          }
+        });
+      }
+
+      // Initial render
+      recalculateAndRender(true);
+    })();
+  </script>
+</body>
+</html>
